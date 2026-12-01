@@ -34,7 +34,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 document.addEventListener('DOMContentLoaded',function(){paint();new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true})});
 })();
 </script>
-<style>.mtc b{display:block;color:var(--fg);font-weight:800}.mtc small{display:block;font-size:10.5px;opacity:.6;font-weight:600}</style></head><body>
+<style>input.nph::placeholder{color:transparent}.mtc b{display:block;color:var(--fg);font-weight:800}.mtc small{display:block;font-size:10.5px;opacity:.6;font-weight:600}</style></head><body>
 <div id="rl-cover"><div class="lg9"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg><span>CC</span></div></div>
 <style>#rl-cover{position:fixed;inset:0;z-index:2147483000;background:var(--bg,#262624);display:grid;place-items:center;transition:opacity .28s ease}
 #rl-cover .lg9{position:relative;width:84px;height:84px;display:grid;place-items:center;animation:lg9in .45s cubic-bezier(.2,.8,.2,1) both}
@@ -2664,13 +2664,13 @@ const totalSets=PLANS[__TK].ex.reduce((a,e)=>a+e.sets,0);
 function planHTML(P){return PLANS[P].ex.map((e,i)=>{
   const sg=e.tg?null:suggestion(e);
   let rows='<span class="h">Série</span><span class="h">Meta</span><span class="h">Kg</span><span class="h">Reps</span><span></span>';
-  e.prev.forEach((p,s)=>{const ph=sg?sg.kg:(e.tg&&e.tg[s]?String(e.tg[s][0]).replace('.',','):p[0]);const mr=e.tg&&e.tg[s]&&e.tg[s][1]?e.tg[s][1]:(e.rr||e.reps);const had=p&&(+p[0]>0||+p[1]>0);rows+=`<span class="prev" style="font-weight:800;color:var(--fg)">${s+1}</span><span class="prev mtc"><b>${ph!==''&&ph!=null&&+String(ph).replace(',','.')>0?ph+' kg × ':''}${mr}</b>${had?`<small>antes ${p[0]}×${p[1]}</small>`:''}</span>
-    <input id="kg-${P}-${i}-${s}" class="${sg?'sug':''}" inputmode="decimal" aria-label="Carga série ${s+1}" placeholder="${ph}">
-    <input id="rp-${P}-${i}-${s}" inputmode="numeric" aria-label="Repetições série ${s+1}" placeholder="${e.tg&&e.tg[s]?e.tg[s][1]:e.reps}">
+  e.prev.forEach((p,s)=>{const inc=INC[e.eq]||2,pk=+(p&&p[0])||0;let ph=e.tg&&e.tg[s]?String(e.tg[s][0]).replace('.',','):(sg&&pk?(()=>{let k=Math.round(pk*(1+sg.pct/100)/inc)*inc;if(k<=pk)k=pk+inc;return k})():(pk||''));const mr=e.tg&&e.tg[s]&&e.tg[s][1]?e.tg[s][1]:(e.rr||e.reps);rows+=`<span class="prev" style="font-weight:800;color:var(--fg)">${s+1}</span><span class="prev mtc"><b>${ph!==''&&+String(ph).replace(',','.')>0?ph+' kg × ':''}${mr}</b></span>
+    <input id="kg-${P}-${i}-${s}" class="nph" inputmode="decimal" aria-label="Carga série ${s+1}" placeholder="${ph}">
+    <input id="rp-${P}-${i}-${s}" class="nph" inputmode="numeric" aria-label="Repetições série ${s+1}" placeholder="${e.tg&&e.tg[s]?e.tg[s][1]:e.reps}">
     <button class="ck" data-ck="${P}-${i}-${s}" aria-label="Concluir série ${s+1}" aria-pressed="false">${CHECK}</button>`});
   return `<article class="ex" id="ex-${P}-${i}"><button class="exsum" data-open="${P}-${i}"><span class="okc">${CHECK}</span><span style="min-width:0;flex:1"><b>${e.dn||e.name}</b><small id="sum-${P}-${i}"></small></span><small>Reabrir</small></button>
     <div class="exbody"><h3 id="nm-${P}-${i}">${e.dn||e.name}</h3><div id="st-${P}-${i}"></div><p class="meta">${e.sets} séries × ${e.reps} reps • ${e.rest?'descanso '+e.rest+'s':'sem descanso, vai direto pro próximo'}</p>
-    ${e.tg?`<span class="tag up">🎯 Meta do Sérgio: ${e.tg.map(t=>String(t[0]).replace('.',',')).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')} kg</span>`:''}${window.metTags?metTags(e)+conjTag(metGroups(PLANS[P].ex)[i]):''}${e.obs?`<span class="tag">📌 ${e.obs}</span>`:''}${sg?`<span class="tag up">↑ Passou da meta (+${sg.excess} reps): ${sg.kg} kg (+${sg.pct}%)</span>`:''}
+    ${e.tg?`<span class="tag up">🎯 Meta do Sérgio: ${e.tg.map(t=>String(t[0]).replace('.',',')).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')} kg</span>`:''}${window.metTags?metTags(e)+conjTag(metGroups(PLANS[P].ex)[i]):''}${e.obs?`<span class="tag">📌 ${e.obs}</span>`:''}${sg?`<span class="tag up">↑ Passou das reps da última vez: carga +${sg.pct}% em cada série</span>`:''}
     <div class="sets">${rows}</div>
     <div class="tools"><button class="btn small" data-demo="${P}-${i}">▶ Execução</button><button class="btn small" data-rep="${P}-${i}">↻ Repetir</button><button class="btn small" data-skip="${P}-${i}">⤼ Pular</button></div></div></article>`}).join('')}
 $('#exs').innerHTML=Object.keys(PLANS).map(k=>`<div data-plan="${k}" ${k===curPlan?'':'hidden'}>${planHTML(k)}</div>`).join('');
