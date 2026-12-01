@@ -2810,11 +2810,11 @@ $('#finish').onclick=()=>{
   let vol=0,volPrev=0,gained=[],rows='',recs=0;const CMP=[];
   PLANS[__TK].ex.forEach((e,i)=>{
     const pv=e.prev.reduce((a,p)=>a+p[0]*p[1],0);volPrev+=pv;let ev=0,done=0;
-    e.prev.forEach((p,s)=>{if($(`[data-ck="A-${i}-${s}"]`).getAttribute('aria-pressed')==='true'){done++;ev+=(+$(`#kg-A-${i}-${s}`).value||0)*(+$(`#rp-A-${i}-${s}`).value||0)}});
+    let prog=false;e.prev.forEach((p,s)=>{const ck=$(`[data-ck="${__TK}-${i}-${s}"]`);if(ck&&ck.getAttribute('aria-pressed')==='true'){done++;const k=+String($(`#kg-${__TK}-${i}-${s}`).value).replace(',','.')||0,r=+$(`#rp-${__TK}-${i}-${s}`).value||0;ev+=k*r;const pk=+(p&&p[0])||0,pr=+(p&&p[1])||0;if(pr>0&&((k>pk&&r>0)||(k===pk&&r>pr)))prog=true}});
     vol+=ev;
     const kNow=Math.max(0,...exKg(__TK,i)),kPrev=Math.max(...e.prev.map(p=>p[0]));
     if(kPrev>0&&kNow>kPrev)recs++;
-    const sg=suggestion(e);if(sg&&exDone(__TK,i)&&exKg(__TK,i).every(k=>k>=sg.kg)&&exReps(__TK,i).every(r=>r>=e.reps))gained.push(e.name);
+    if(prog)gained.push(e.dn||e.name);
     const dv=pv?Math.round((ev-pv)/pv*100):0;
     const skp=SKIP[__TK+'-'+i];const shown=skp&&skp.sub?skp.sub:e.name;
     if(skp&&skp.reason!=='ocupado'){rows+=`<div class="cmp"><span style="min-width:0"><b>${e.name}</b><br><small>${skp.reason==='dor'?'Pulado por dor • conta como feito':'Pulado • sem tempo'}</small></span><span class="v">—</span></div>`;return}
