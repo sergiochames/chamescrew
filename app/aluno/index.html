@@ -2823,7 +2823,7 @@ $('#finish').onclick=()=>{
       <span class="v ${kPrev>0&&kNow>kPrev?'up':''}">${done?(kPrev>0?`${kPrev} → ${kNow} kg`:kNow>0?`1ª carga: ${kNow} kg`:`${kNow} kg`):'não feito'}<br><small class="${dv>0?'up':''}">${done?(dv>0?'+':'')+dv+'% volume':''}</small></span></div>`});
   const before=progTier(progMonth);progMonth+=gained.length;const after=progTier(progMonth);renderProg();
   const unlocked=after>before;
-  let counted=n;PLANS[__TK].ex.forEach((e,i)=>{const sk=SKIP[__TK+'-'+i];if(sk&&sk.reason==='dor')counted+=e.sets-e.prev.filter((_,s)=>$(`[data-ck="A-${i}-${s}"]`).getAttribute('aria-pressed')==='true').length});
+  let counted=n;PLANS[__TK].ex.forEach((e,i)=>{const sk=SKIP[__TK+'-'+i];if(sk&&sk.reason==='dor')counted+=e.sets-e.prev.filter((_,s)=>$(`[data-ck="${__TK}-${i}-${s}"]`).getAttribute('aria-pressed')==='true').length});
   const pct=Math.round(counted/totalSets*100);
   const status=pct>=100?['f-ok','✓ Treino completo • conta para todas as medalhas']:pct>=75?['f-mid',`Treino parcial (${pct}%) • conta para a sequência`]:['f-bad',`Treino iniciado (${pct}%) • não conta para medalhas`];
   window.__trainStatus=pct>=100?'completo':pct>=75?'parcial':'iniciado';
@@ -7305,7 +7305,7 @@ function buildRD2(R){const created0=P.created_at?ymd(new Date(P.created_at)):nul
   /* medalhas: semanas completas */
   const wks={};const wkOfD=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return ymd(x)};const W_=k=>wks[k]=wks[k]||{tr:0,cardio:0,ci:0,agua:0,sono:0,ff:0,doce:0,carga:false};
   trDays.forEach(d=>W_(wkOfD(d)).tr++);ciDays.forEach((a,d)=>{const w=W_(wkOfD(d));w.ci++;if(a.cardio>0)w.cardio++;if(a.agua===2)w.agua++;if(a.sono===2)w.sono++;if(a.livre===2)w.ff++;if(a.doce>0)w.doce++});
-  {const best={};LOGS.slice().sort((a,b)=>a.day.localeCompare(b.day)).forEach(l=>{const w=W_(wkOfD(l.day));(l.sets||[]).forEach(z=>{if(z.cardio||!z.n)return;const k=+z.kg||0;if(best[z.n]>0&&k>best[z.n])w.carga=true;best[z.n]=Math.max(best[z.n]||0,k)})})}
+  {const last={};LOGS.slice().sort((a,b)=>a.day.localeCompare(b.day)).forEach(l=>{const w=W_(wkOfD(l.day)),cur={};(l.sets||[]).forEach(z=>{if(z.cardio||!z.n||z.done===false)return;const k=+z.kg||0,r=+z.reps||+z.r||0;const c=cur[z.n]=cur[z.n]||{k:-1,r:0};if(k>c.k){c.k=k;c.r=r}else if(k===c.k&&r>c.r)c.r=r});Object.entries(cur).forEach(([n,c])=>{const p=last[n];if(p&&(c.k>p.k||(c.k===p.k&&c.r>p.r)))w.carga=true;last[n]=c})})}
   const DN=Object.entries(wks).filter(([k])=>k<wsd),C=f=>DN.filter(([k,w])=>f(w,k)).length,closed=new Set(WCS.map(w=>w.week_start));
   alimDays.forEach(d=>{W_(wkOfD(d)).alim=(W_(wkOfD(d)).alim||0)+1});
   const TH=5,HASD=!!(P.diet&&(()=>{try{return !!dPlan()}catch(_){return false}})()),CT=Math.max(1,cardioN.length||2),LT=Math.min(4,freq);
