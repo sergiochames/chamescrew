@@ -7349,7 +7349,7 @@ const [{data:WK},{data:LG},{data:DC},{data:WC},{data:AW}]=await PF.tr;
 const CARDL=(LG||[]).filter(l=>l.letter==='cardio'),LOGS=(LG||[]).filter(l=>l.letter!=='cardio'),DCS=DC||[],WCS=WC||[];
 try{const ti=(now.getDay()+6)%7,a=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-ti)),b=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-ti+6));const L=LOGS.filter(l=>l.day>=a&&l.day<=b&&l.letter&&l.letter!=='_cfg');window.__WKST={days:L.map(l=>[(new Date(l.day+'T12:00:00').getDay()+6)%7,l.letter]),n:new Set(L.map(l=>l.day)).size,min:L.reduce((s,l)=>s+(+l.duration_min||0),0),vol:Math.round(L.reduce((s,l)=>s+(+l.volume_kg||0),0))}}catch(_){window.__WKST={n:0,min:0,vol:0}}
 function buildRD(){const W=WK||[],cf=(W.find(w=>w.letter==='_cfg')||{}).exercises||{};
-  const P=W.filter(w=>w.letter!=='_cfg'&&w.exercises&&Array.isArray(w.exercises.ex)&&w.exercises.ex.some(e=>!e.cd)).slice(0,4);
+  const P=W.filter(w=>w.letter!=='_cfg'&&w.exercises&&Array.isArray(w.exercises.ex)&&w.exercises.ex.some(e=>!e.cd)).slice(0,8);
   const DS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DL=['segunda','terça','quarta','quinta','sexta','sábado','domingo'],TI=(now.getDay()+6)%7;
   const eqOf=n=>/halter|haltere|dumb/i.test(n)?'halter':/polia|cabo|cross/i.test(n)?'polia':/barra|terra|supino reto|agachamento livre|stiff/i.test(n)?'barra':/máquina|maquina|leg|cadeira|mesa|puxada|smith|graviton/i.test(n)?'maquina':'none';
   const lastSets=n=>{for(const l of LOGS){const S=(l.sets||[]).filter(z=>z.n===n&&z.done&&!z.cardio);if(S.length)return S.map(z=>[+z.kg||0,+z.reps||0])}return null};
