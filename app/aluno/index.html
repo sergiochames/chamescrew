@@ -5349,7 +5349,7 @@ async function storyPNG(d){
 window.storyPNG=storyPNG;
 }
 renderMedals();
-function renderCrew(){const cur=window.__RD?window.__RD.LV:2,names=[...RA.LEVELS.map(l=>l.name),'Prestígio'];const left=window.__RD?window.__RD.CYLEFT:6,pct=window.__RD?window.__RD.CYPCT:50;
+window.__RCR=()=>renderCrew();function renderCrew(){const cur=window.__RD?window.__RD.LV:2,names=[...RA.LEVELS.map(l=>l.name),'Prestígio'];const left=window.__RD?window.__RD.CYLEFT:6,pct=window.__RD?window.__RD.CYPCT:50;
   const fill=((cur+pct/100)/5)*100;
   const nodes=names.map((n,i)=>{const st=i<cur?'got':i===cur?'now':'lock';return `<button class="tnode ${st}" data-lvcard="${i}" aria-label="Ver ${n}">${RA.emblem(i,st==='lock',st==='now'?54:40)}<span>${n}</span></button>`}).join('');
   let best=null;MEDDAY.forEach(m=>{const t=dayTier(m.cnt),nx=DAY_T[t+1];if(nx!==undefined){const f=nx-m.cnt;if(!best||f<best.f)best={m,t,nx,f}}});
@@ -6789,7 +6789,7 @@ try{const ph=(o)=>{const L=document.querySelector('header.top .logo');if(!L||!o|
   try{const c=JSON.parse(localStorage.getItem('cc_pers')||'null');if(c)ph(c)}catch(_){}
   try{fetch('../ex/ex.json').then(r=>r.json()).then(j=>{window.__EXD=j}).catch(()=>{})}catch(_){}
   PF.pp.then(({data:o})=>{if(o&&o.exn)window.__EXN=o.exn;if(o&&o.name){ph(o);try{localStorage.setItem('cc_pers',JSON.stringify(o))}catch(_){}}}).catch(()=>{})}catch(_){}
-try{const {data:g}=await PF.gm;const t=g&&{orig:'Matilha',olimpo:'Olimpo',const:'Constelação'}[g.tema];if(t&&window.CFG)window.CFG.tema=t;if(g&&g.nome)window.__GNOME=String(g.nome).slice(0,22);if(g&&Object.keys(g).length){window.__GM=g;setTimeout(()=>{try{if(document.getElementById('lvx'))renderLvX()}catch(_){}try{window.__RLV&&window.__RLV()}catch(_){}try{typeof renderCrew==='function'&&document.getElementById('crew')&&renderCrew()}catch(_){}},300);if(window.CFG)window.CFG.game=g.on!==false;try{if(Array.isArray(g.th)&&g.th.length===5)RA.MEDALS.forEach(m=>{if(String(m.th)==='4,8,16,26,52')m.th=g.th.map(Number)})}catch(_){}document.body.classList.toggle('norank',g.rank===false)}}catch(_){}
+try{const {data:g}=await PF.gm;const t=g&&{orig:'Matilha',olimpo:'Olimpo',const:'Constelação'}[g.tema];if(t&&window.CFG)window.CFG.tema=t;if(g&&g.nome)window.__GNOME=String(g.nome).slice(0,22);if(g&&Object.keys(g).length){window.__GM=g;setTimeout(()=>{try{if(document.getElementById('lvx'))renderLvX()}catch(_){}try{window.__RLV&&window.__RLV()}catch(_){}try{window.__RCR&&document.getElementById('crew')&&window.__RCR()}catch(_){}},300);if(window.CFG)window.CFG.game=g.on!==false;try{if(Array.isArray(g.th)&&g.th.length===5)RA.MEDALS.forEach(m=>{if(String(m.th)==='4,8,16,26,52')m.th=g.th.map(Number)})}catch(_){}document.body.classList.toggle('norank',g.rank===false)}}catch(_){}
 /* metas do aluno guardadas na conta (não só no aparelho) */
 try{const io=window.__metasIO;if(io){const srv=P.setup&&P.setup.metas,loc=io.get();let t=null;
   const push=m=>{clearTimeout(t);t=setTimeout(async()=>{try{const c=JSON.parse(JSON.stringify(m)),ks=Object.keys(c.days||{}).sort();ks.slice(0,Math.max(0,ks.length-70)).forEach(k=>delete c.days[k]);
