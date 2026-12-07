@@ -7158,7 +7158,7 @@ function dietFinish(){const PL=dPlan();if(!PL)return;const R=PL.refeicoes,GG=mea
 let DVK='';function dietView(force){const v=document.getElementById('v-dieta');if(!v)return;const D=P.diet,PL=dPlan(),key=JSON.stringify([D||0,MLOG,OPT,SWP,OPENSW,OPENM]);let box=v.querySelector(':scope>#rl-diet');if(box&&!force&&DVK===key)return;DVK=key;
   if(!box){box=document.createElement('div');box.id='rl-diet';v.prepend(box)}
   const sig=D?`${DE(D.nutri)}${D.reg?' • CRN-'+DE(D.reg)+' '+DE(D.num):''}`:'';
-  const pdfRow=D?`<button class="block dt-pdf" id="dt-open"><span class="dt-ic">PDF</span><span class="dt-tx"><b>${PL?'Ver o PDF original':DE(D.name||'Dieta')}</b><small>${sig}${D.at?' • '+DE(D.at):''}</small></span><span class="dt-ar">›</span></button>`:'';
+  const pdfRow=D&&D.path?`<button class="block dt-pdf" id="dt-open"><span class="dt-ic">PDF</span><span class="dt-tx"><b>${PL?'Ver o PDF original':DE(D.name||'Dieta')}</b><small>${sig}${D.at?' • '+DE(D.at):''}</small></span><span class="dt-ar">›</span></button>`:'';
   if(PL){const R=PL.refeicoes,ci=curMeal(R),nd=nGroupsDone(R),NT=nGroups(R);
     box.innerHTML=`<div class="hero"><span class="motto">Dieta da matilha</span><h2 class="d">Dieta</h2><p class="sub">Toque na refeição para abrir. Marque quando fizer e use as trocas quando precisar.</p></div>
      <div class="block ink"><div class="row"><span class="lbl">Hoje</span><span class="pill">${nd===NT?'Dieta do dia completa ✓':nd+' de '+NT+' refeições'}</span></div><div class="dm-bar"><i style="width:${Math.round(nd/NT*100)}%"></i></div></div>
@@ -7553,7 +7553,7 @@ setInterval(()=>{try{const r=document.getElementById('rest');if(r&&!r.hidden&&wi
   const btnTr=()=>`<button class="btn small" data-rltr style="margin-top:10px">${R.OFFPLAN?'Treinei mesmo assim':'Treinei hoje'}</button>`;
   const head=m=>{if(m==='treino')return `<div class="rl-cih"><span class="lbl">Check-in do dia</span><p class="meta" style="margin:4px 0 0">${R.TRT?'Treino de hoje registrado ✓':man&&man.extra?'Treino extra: '+man.k.map(k=>k==='musc'?'musculação':'cardio').join(' + ')+' ✓':'Treino de hoje ✓'}</p></div>`;
     if(m==='fds')return `<div class="rl-cih"><span class="lbl">Fim de semana</span><p class="d" style="font-size:30px;margin:6px 0 2px">Sem check-in hoje</p><p class="meta" style="margin:0">Aproveite o descanso. Treinou mesmo assim? Registre aqui.</p>${btnTr()}</div>`;
-    return `<div class="rl-cih"><span class="lbl">${R.CLT?'Hoje tem treino às '+hhm(R.CLT):'Dia de descanso'}</span><p class="meta" style="margin:4px 0 0">${R.CLT?'Depois do treino, finalize no app ou toque em Treinei hoje para liberar o check-in.':'Sem cobrança hoje. Se quiser, registre seu sono e sua água.'}</p>${btnTr()}</div>`};
+    const _tk=(()=>{try{const W=window.__RD.WKP||[];return (W[(new Date().getDay()+6)%7]||{}).k}catch(_){return null}})();return `<div class="rl-cih"><span class="lbl">${R.CLT?'Hoje tem treino às '+hhm(R.CLT):_tk?'Hoje tem Treino '+_tk:'Dia de descanso'}</span><p class="meta" style="margin:4px 0 0">${(R.CLT||_tk)?'Depois do treino, finalize no app ou toque em Treinei hoje para liberar o check-in.':'Sem cobrança hoje. Se quiser, registre seu sono e sua água.'}</p>${btnTr()}</div>`};
   let cur='';
   const setDay=(force)=>{const m=mode();if(m==='sent')return;const K=keysFor(m),sig=m+'|'+K.join(',');if(!force&&sig===cur)return;cur=sig;
     window.__CIK=K;window.__CIX=m==='treino'?(R.TRT?{treinou:0,tr:'app'}:{treinou:0,tr:'manual',...(man&&man.extra?{extra:man.k}:{})}):{treinou:2,rest:1};
@@ -7563,7 +7563,7 @@ setInterval(()=>{try{const r=document.getElementById('rest');if(r&&!r.hidden&&wi
     const sd=$q('#send'),cc=$q('#ci-count');if(CI.mode==='dia'){if(sd){sd.hidden=!Q.length;sd.textContent=m==='desc'?'Registrar (opcional)':'Enviar check-in do dia'}if(cc){cc.hidden=!Q.length;cc.textContent=`0 de ${Q.length} respondidas`}}
     const sub=$q('#ci-sub');if(sub&&CI.mode==='dia')sub.textContent=m==='treino'?`Rápido: ${K.length} toques sobre o treino de hoje.`:m==='fds'?'Fim de semana sem check-in do dia.':'Hoje é opcional.';
     const ht=$q('#h-ci-txt'),hb=$q('#h-ci-btn'),row=ht&&ht.closest('.srow');if(row)row.hidden=m==='fds';
-    if(ht){delete ht.dataset.late;ht.textContent=m==='treino'?`${K.length} toques, 1 minuto`:R.CLT?'Libera depois do treino':'Dia de descanso • opcional'}if(hb)hb.textContent=m==='treino'?'Fazer':'Abrir'};
+    if(ht){delete ht.dataset.late;const _tk=(()=>{try{const W=window.__RD.WKP||[];return (W[(new Date().getDay()+6)%7]||{}).k}catch(_){return null}})();ht.textContent=m==='treino'?`${K.length} toques, 1 minuto`:(R.CLT||_tk)?'Libera depois do treino':'Dia de descanso • opcional'}if(hb)hb.textContent=m==='treino'?'Fazer':'Abrir'};
   setDay(true);
   document.addEventListener('click',e=>{if(e.target.closest('[data-ci="dia"]'))setTimeout(()=>setDay(true),0)});
   /* finalizou o treino no app: vira dia de treino */
