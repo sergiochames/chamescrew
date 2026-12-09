@@ -2677,7 +2677,7 @@ function planHTML(P){return PLANS[P].ex.map((e,i)=>{
     <div class="exbody"><h3 id="nm-${P}-${i}">${e.dn||e.name}</h3><div id="st-${P}-${i}"></div><p class="meta">Meta: ${e.sets} × ${e.rr||e.reps} reps • ${e.rest?'descanso '+e.rest+'s':'sem descanso, vai direto pro próximo'}</p>
     ${e.tg?`<span class="tag up">🎯 Meta do Sérgio: ${e.tg.map(t=>String(t[0]).replace('.',',')).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')} kg</span>`:''}${window.metTags?metTags(e)+conjTag(metGroups(PLANS[P].ex)[i]):''}${e.obs?`<span class="tag">📌 ${e.obs}</span>`:''}
     <div class="sets">${rows}</div>
-    <div class="tools"><button class="btn small" data-demo="${P}-${i}">▶ Execução</button><button class="btn small" data-rep="${P}-${i}">↻ Repetir</button><button class="btn small" data-skip="${P}-${i}">⤼ Pular</button></div></div></article>`}).join('')}
+    <div class="tools"><button class="btn small" data-demo="${P}-${i}">▶ Execução</button><button class="btn small" data-rep="${P}-${i}">↻ Repetir</button><button class="btn small" data-skip="${P}-${i}">⤼ Pular</button><button class="btn small" data-min="${P}-${i}">▴ Fechar</button></div></div></article>`}).join('')}
 $('#exs').innerHTML=Object.keys(PLANS).map(k=>`<div data-plan="${k}" ${k===curPlan?'':'hidden'}>${planHTML(k)}</div>`).join('');
 function renderPlans(){
   $('#plans').innerHTML=Object.entries(PLANS).map(([k,p])=>`<button class="plan" role="tab" aria-selected="${k===curPlan}" data-plan-btn="${k}"><b>${k}</b><small>${p.day}</small></button>`).join('');
@@ -2738,6 +2738,7 @@ function closeIfDone(P,i,auto){const art=$(`#ex-${P}-${i}`);const ex=PLANS[P].ex
     if(auto&&!art.classList.contains('closed')){setTimeout(()=>{art.classList.add('closed');const nx=$(`#ex-${P}-${i+1}`);if(nx&&!nx.classList.contains('closed'))nx.scrollIntoView({behavior:'smooth',block:'start'});else $('#finish').scrollIntoView({behavior:'smooth',block:'center'})},450)}}
   else art.classList.remove('closed')}
 $('#exs').addEventListener('click',e=>{
+  const mn=e.target.closest('[data-min]');if(mn){const a=$('#ex-'+mn.dataset.min);if(a){a.classList.add('closed');const [P,i]=mn.dataset.min.split('-');if(!exDone(P,+i)){const s=$('#sum-'+mn.dataset.min);if(s&&!s.textContent)s.textContent='Minimizado • toque para abrir'}a.scrollIntoView({behavior:'smooth',block:'nearest'})}return}
   const op=e.target.closest('[data-open]');if(op){const [P,i]=op.dataset.open.split('-');if(SKIP[op.dataset.open]&&SKIP[op.dataset.open].reason!=='ocupado'){unskip(P,+i);return}$('#ex-'+op.dataset.open).classList.remove('closed');return}
   const sk=e.target.closest('[data-skip]');if(sk){const [P,i]=sk.dataset.skip.split('-');openSkip(P,+i);return}
   const c=e.target.closest('[data-ck]');
@@ -3975,7 +3976,8 @@ function startTr(k,force){
     sheet(`<span class="lbl">Antes de começar</span><p class="d" style="font-size:36px;margin:6px 0">Mesmo músculo seguido</p><p class="meta">${TR.last.when==='hoje'?'Hoje':'Ontem'} você fez o ${PLANS[TR.last.k].title}, que também trabalha ${ov.join(' e ')}. O músculo precisa de descanso para crescer.</p>
       ${alt?`<button class="btn solid wide" id="tw-alt">Fazer o ${PLANS[alt].title} • ${PLANS[alt].focus.toLowerCase()}</button>`:''}<button class="btn wide" style="margin-top:8px" id="tw-ok">Fazer o ${PLANS[k].title} mesmo assim</button>`,
       s=>{s.querySelector('#tw-ok').onclick=()=>{s.remove();startTr(k,true)};const a=s.querySelector('#tw-alt');if(a)a.onclick=()=>{s.remove();startTr(alt,true)}});return}}
-  TR.on=true;document.body.classList.add('tr-on');showPlan(k);go('treino');renderNow();window.scrollTo(0,0)}
+  TR.on=true;document.body.classList.add('tr-on');showPlan(k);go('treino');renderNow();window.scrollTo(0,0);window.__trScrollCur()}
+window.__trScrollCur=()=>{setTimeout(()=>{try{const A=[...document.querySelectorAll(`#exs [data-plan="${curPlan}"] article.ex`)];if(!A.some(a=>a.querySelector('.ck[aria-pressed="true"]')))return;const a=A.find(a=>!a.classList.contains('closed')&&!exDone(curPlan,+a.id.split('-')[2]));if(a)a.scrollIntoView({behavior:'auto',block:'start'})}catch(_){}},450)};
 function stopTr(){TR.on=false;document.body.classList.remove('tr-on');renderTrHome();window.scrollTo(0,0)}
 function renderNow(){const el=$('#trnow');if(!el||!TR.on)return;const P=curPlan,ex=PLANS[P].ex,tot=ex.length;const i=ex.findIndex((_,j)=>!exDone(P,j));const nd=ex.filter((_,j)=>exDone(P,j)).length;
   $('#tr-cnt').textContent=`${nd} de ${tot} exercícios`;
@@ -4016,7 +4018,7 @@ rq('#rest-skip').onclick=()=>rHide();
  const rel=()=>{try{wl&&wl.release()}catch(_){}wl=null};
  const _stw=startTr;startTr=function(){const r=_stw.apply(this,arguments);get();return r};const _spw=stopTr;stopTr=function(){const r=_spw.apply(this,arguments);rel();rHide();return r};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')get()})}
-document.querySelector('.tabs button[data-go="treino"]').addEventListener('click',()=>{if(!TR.on)renderTrHome()});
+document.querySelector('.tabs button[data-go="treino"]').addEventListener('click',()=>{if(!TR.on)renderTrHome();else window.__trScrollCur()});
 window.trRefresh=()=>{if(CFG.semTreino&&TR.on)stopTr();renderTrHome()};
 
 /* ===== agenda: semanas, mês, horários quebrados, remarcação automática ===== */
@@ -6622,7 +6624,7 @@ body,button,input,select,textarea{font-family:var(--body)!important}
 
 <style>/* v89: compartilhar, botões do exercício numa linha */
 .scrim.shtop{z-index:300!important}
-.tools{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important}
+.tools{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important}.ex .tools:has([data-min]){grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .tools .btn.small{min-width:0;padding:0 6px!important;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px;justify-content:center}
 .story-prev{border-radius:10px!important}
 .shrow{display:grid;grid-template-columns:1fr;gap:8px}
